@@ -1,11 +1,19 @@
 const Usuario = require('../models/usuario');
+const { validationResult } = require('express-validator');
 
 const crearUsuario = async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+    }
+    
     try {
-        const usuario = await Usuario.create(req.body);
-        res.status(201).json(usuario);
+        const { body } = req;
+        const usuario = await Usuario.create(body);
+        res.status(201).json(usuario); // 201 = "Created"
     } catch (error) {
-        res.status(400).json({ error: error.message });
+        console.log(error);
+        res.status(500).json({ msg: 'Error al crear el usuario' });
     }
 };
 
